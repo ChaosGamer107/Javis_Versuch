@@ -1,10 +1,10 @@
 import importlib
 import pkgutil
-import tools
+import Tools
 
 def load_tools():
 
-    for module in pkgutil.iter_modules(tools.__path__):
+    for module in pkgutil.iter_modules(Tools.__path__):
 
         name=module.name
 
@@ -19,5 +19,5 @@ def load_tools():
             continue
 
         importlib.import_module(
-            f"tools.{name}"
+            f"Tools.{name}"
         )

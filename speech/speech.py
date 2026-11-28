@@ -115,8 +115,6 @@ def listen():
             language=LANGUAGE,
             initial_prompt="Nova, öffne Spotify. Merk dir, das ich Volleyball mag. Wie spät ist es ?"
         ).strip()
-
-        print(time.time()-t0)
         
         print("Du:", text)
         gui.set_text(text)
@@ -124,7 +122,7 @@ def listen():
         return text
 
     except sr.UnknownValueError:
-        print("")
+        print("Ich habe dich nicht verstanden")
     
 
     except sr.RequestError as error:

@@ -1,5 +1,5 @@
-from tools.tool_registry import register_tool
-from memory.memory import save_fact
+from Tools.tool_registry import register_tool
+from Memory.memory import save_fact
 
 def remember_fact(key, value):
     """Speichert eine Information über den Nutzer dauerhaft im Langzeitgedächtnis.

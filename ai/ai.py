@@ -1,8 +1,7 @@
 import ollama
 from config import MODEL
-from tools.tool_registry import get_tools, get_tool
-from tools.clock import get_time
-from memory.memory import add_conversation, get_recent_conversations, get_all_facts
+from Tools.tool_registry import get_tools, get_tool
+from Memory.memory import add_conversation, get_recent_conversations, get_all_facts
 
 SYSTEM_PROMPT="""
           Du bist Nova, eine persönliche KI-Assistentin.
@@ -47,6 +46,8 @@ def ask_llama(user_input):
     if facts:
         facts_text="\n".join(f"- {key}: {value}" for key, value in facts)
         system_content=SYSTEM_PROMPT + f"\n\nDas weißt du bereits über den Nutzer:\n{facts_text}"
+    else:
+        system_content=SYSTEM_PROMPT
     
     history=get_recent_conversations(limit=10)
     messages=[
