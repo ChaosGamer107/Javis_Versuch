@@ -216,7 +216,7 @@ def get_fact(key):
 
     row=cursor.fetchone()
 
-    conn.close
+    conn.close()
 
     return row[0] if row else None
 
@@ -293,7 +293,7 @@ def get_recent_conversations(limit=20):
 
     rows=cursor.fetchall()
 
-    conn.close
+    conn.close()
 
     return rows[::-1]
 

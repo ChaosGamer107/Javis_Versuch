@@ -1,6 +1,7 @@
 import ollama
-from config import MODEL
+from config import MODEL, max_steps
 from Tools.tool_registry import get_tools, get_tool
+from Tools.tool import execute_tool
 from Memory.memory import add_conversation, get_recent_conversations, get_all_facts
 
 SYSTEM_PROMPT="""
@@ -31,6 +32,9 @@ SYSTEM_PROMPT="""
         Behaupte niemals, ein Tool ausgeführt zu haben, wenn du es nicht tatsächlich ausgeführt hast.
 
         Wenn ein Tool erfolgreich ausgeführt wurde, bestätige kurz, was konkret passiert ist.
+
+        Echtzeit-Daten wie Uhrzeit, Datum, Wetter, Gerätestatus oder Kalender ändern sich ständig. Beantworte solche Fragen NIEMALS aus dem Chatverlauf oder deinem Gedächtnis, sondern rufe dafür IMMER das passende Tool frisch auf.
+
     """
 
 MAX_HISTORY_TURNS=6
@@ -62,25 +66,7 @@ def ask_llama(user_input):
 
     messages.append({"role":"user", "content": user_input})
 
-    response=ollama.chat(
-        model=MODEL,
-        messages=messages,
-        tools=tools,
-        think=False,
-        keep_alive=-1
-    )
-
-    messages.append(response.message)
-
-    if response.message.tool_calls:
-
-        for call in response.message.tool_calls:
-
-            tool=get_tool(call.function.name)
-
-            if tool:
-                result=tool["function"](**call.function.arguments)
-                messages.append({"role":"tool", "content": str(result)})
+    for step in range(max_steps):
 
         response=ollama.chat(
             model=MODEL,
@@ -90,7 +76,19 @@ def ask_llama(user_input):
             keep_alive=-1
         )
 
+        messages.append(response.message)
+
+        if not response.message.tool_calls:
+            break
+
+        for call in response.message.tool_calls:
+            result=execute_tool(call.function.name, call.function.arguments)
+            messages.append({"role":"tool","content": str(result)})            
+
     reply=response.message.content.strip()
+
+    if not reply:
+        reply="Ich habe die Schritte abgearbeitet, bin aber nicht fertig geworden"
 
     add_conversation("User", user_input)
     add_conversation("Nova", reply)

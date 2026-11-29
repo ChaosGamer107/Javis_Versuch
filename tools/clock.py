@@ -8,6 +8,6 @@ def get_time():
 
 register_tool(
     "get_time",
-    "Wenn jemand nach Uhrzeit oder Datum fragt, nenne genau diese Angaben.",
+    "Gibt die aktuelle Live-Uhrzeit zurück. Muss bei jeder Zeitfrage neu aufgerufen werden.",
     get_time
 )
