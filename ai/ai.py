@@ -3,6 +3,7 @@ from config import MODEL, max_steps
 from Tools.tool_registry import get_tools, get_tool
 from Tools.tool import execute_tool
 from Memory.memory import add_conversation, get_recent_conversations, get_all_facts
+from datetime import datetime
 
 SYSTEM_PROMPT="""
           Du bist Nova, eine persönliche KI-Assistentin.
@@ -33,7 +34,7 @@ SYSTEM_PROMPT="""
 
         Wenn ein Tool erfolgreich ausgeführt wurde, bestätige kurz, was konkret passiert ist.
 
-        Echtzeit-Daten wie Uhrzeit, Datum, Wetter, Gerätestatus oder Kalender ändern sich ständig. Beantworte solche Fragen NIEMALS aus dem Chatverlauf oder deinem Gedächtnis, sondern rufe dafür IMMER das passende Tool frisch auf.
+        Echtzeit-Daten wie Wetter, Gerätestatus oder Kalender ändern sich ständig. Beantworte solche Fragen NIEMALS aus dem Chatverlauf oder deinem Gedächtnis, sondern rufe dafür IMMER das passende Tool frisch auf.
 
     """
 
@@ -43,6 +44,8 @@ history_turns=[]
 
 def ask_llama(user_input):
 
+    now = datetime.now().strftime("%d.%m.%Y, %H:%M Uhr")
+
     tools=get_tools()
 
     facts=get_all_facts()
@@ -51,7 +54,7 @@ def ask_llama(user_input):
         facts_text="\n".join(f"- {key}: {value}" for key, value in facts)
         system_content=SYSTEM_PROMPT + f"\n\nDas weißt du bereits über den Nutzer:\n{facts_text}"
     else:
-        system_content=SYSTEM_PROMPT
+        system_content=SYSTEM_PROMPT + f"\n\nAktuelles Datum und Uhrzeit: {now}"
     
     history=get_recent_conversations(limit=10)
     messages=[
@@ -65,6 +68,8 @@ def ask_llama(user_input):
         messages.append({"role":"user" if speaker == "User" else "assistant", "content":message})
 
     messages.append({"role":"user", "content": user_input})
+
+    tool_log = []
 
     for step in range(max_steps):
 
