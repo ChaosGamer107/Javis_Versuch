@@ -2,10 +2,11 @@ import inspect
 
 TOOLS={}
 
-def register_tool(name, description, function):
+def register_tool(name, description, function, requires_confirmation=False):
     TOOLS[name]={
         "description":description,
         "function":function,
+        "requires_confirmation":requires_confirmation,
     }
 
 def get_tool(name):
